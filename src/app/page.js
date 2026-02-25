@@ -5,6 +5,7 @@ export default function UsersPage() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const [name, setName] = useState("");
   const [lastname, setLastname] = useState("");
@@ -65,6 +66,40 @@ export default function UsersPage() {
       setSubmitting(false);
     }
   };
+ const handleDelete = async (id) => {
+  if (!confirm("Are you sure you want to delete this user?")) return;
+
+  console.log("Deleting user with id:", id);
+  setDeleting(true);
+
+  try {
+    const res = await fetch(`/api/users/${id}`, {
+      method: "DELETE",
+    });
+
+    console.log("Response status:", res.status);
+
+    if (!res.ok) {
+      const text = await res.text();
+      console.error("Server error:", text);
+      throw new Error("Server error occurred");
+    }
+
+    const data = await res.json();
+
+    if (!data.success) {
+      throw new Error(data.message || "Delete failed");
+    }
+
+    fetchUsers();
+
+  } catch (err) {
+    console.error("Delete error:", err);
+    alert(err.message || "Failed to delete user");
+  } finally {
+    setDeleting(false);
+  }
+};
 
   return (
     <div className="h-screen w-full flex flex-col items-center justify-start bg-red-500 p-8 overflow-auto space-y-8">
@@ -120,8 +155,17 @@ export default function UsersPage() {
             {users.map((user) => (
               <li
                 key={user.id}
-                className="bg-white rounded-xl shadow-md p-4 flex flex-col items-center"
+                className="bg-white rounded-xl shadow-md p-4 flex flex-row gap-5 items-center"
               >
+                  <button
+          onClick={() => handleDelete(user.id)}
+          disabled={deleting}
+          className={` p-3 rounded-xl text-white font-bold bg-red-700 hover:bg-red-300 ${
+            deleting ? "opacity-50 cursor-not-allowed" : ""
+          }`}
+        >
+          {deleting ? "Deleting..." : "Delete"}
+        </button>
                 <h3 className="text-lg font-bold text-gray-700">
                   {user.first_name} {user.last_name}
                 </h3>
