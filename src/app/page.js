@@ -1,23 +1,29 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 
-export default function UsersPage() {
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+export default function LoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
-  const [name, setName] = useState("");
-  const [lastname, setLastname] = useState("");
-  const [age, setAge] = useState("");
-  const [gmail, setGmail] = useState("");
-
-  const fetchUsers = async () => {
+  const handleLogin = async () => {
+    if (!email || !password) {
+      alert("Please fill all fields");
+      return;
+    }
+  
     setLoading(true);
+  
     try {
-      const res = await fetch("/api/users");
-      const data = await res.json();
-      if (data.success) setUsers(data.data);
+      // Example fake validation
+      if (email === "admin@gmail.com" && password === "1234") {
+        router.push("/added"); // 🔥 THIS MOVES TO app/added/page.js
+      } else {
+        alert("Invalid credentials");
+      }
     } catch (err) {
       console.error(err);
     } finally {
@@ -25,156 +31,77 @@ export default function UsersPage() {
     }
   };
 
-  useEffect(() => {
-    fetchUsers();
-  }, []);
-
-  const handleSubmit = async () => {
-    if (!name || !lastname || !age || !gmail) {
-      alert("Please fill all fields!");
-      return;
-    }
-
-    setSubmitting(true);
-
-    try {
-      const res = await fetch("/api/adduser", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          first_name: name,
-          last_name: lastname,
-          age: Number(age),
-          email: gmail,
-        }),
-      });
-
-      const data = await res.json();
-      if (!data.success) throw new Error(data.message);
-
-  
-      setName("");
-      setLastname("");
-      setAge("");
-      setGmail("");
-
-      fetchUsers(); 
-    } catch (err) {
-      console.error(err);
-      alert(err.message || "Failed to create user");
-    } finally {
-      setSubmitting(false);
-    }
-  };
- const handleDelete = async (id) => {
-  if (!confirm("Are you sure you want to delete this user?")) return;
-
-  console.log("Deleting user with id:", id);
-  setDeleting(true);
-
-  try {
-    const res = await fetch(`/api/users/${id}`, {
-      method: "DELETE",
-    });
-
-    console.log("Response status:", res.status);
-
-    if (!res.ok) {
-      const text = await res.text();
-      console.error("Server error:", text);
-      throw new Error("Server error occurred");
-    }
-
-    const data = await res.json();
-
-    if (!data.success) {
-      throw new Error(data.message || "Delete failed");
-    }
-
-    fetchUsers();
-
-  } catch (err) {
-    console.error("Delete error:", err);
-    alert(err.message || "Failed to delete user");
-  } finally {
-    setDeleting(false);
-  }
-};
-
   return (
-    <div className="h-screen w-full flex flex-col items-center justify-start bg-red-500 p-8 overflow-auto space-y-8">
-      <div className="bg-white rounded-2xl shadow-md p-6 w-full max-w-md flex flex-col space-y-4">
-        <h1 className="text-2xl font-bold text-gray-700 text-center">Add User</h1>
-        <input
-          type="text"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Name"
-          className="w-full text-black p-2 rounded-xl border border-gray-300"
-        />
-        <input
-          type="text"
-          value={lastname}
-          onChange={(e) => setLastname(e.target.value)}
-          placeholder="Last Name"
-          className="w-full text-black p-2 rounded-xl border border-gray-300"
-        />
-        <input
-          type="number"
-          value={age}
-          onChange={(e) => setAge(e.target.value)}
-          placeholder="Age"
-          className="w-full text-black p-2 rounded-xl border border-gray-300"
-        />
-        <input
-          type="email"
-          value={gmail}
-          onChange={(e) => setGmail(e.target.value)}
-          placeholder="Email"
-          className="w-full text-black p-2 rounded-xl border border-gray-300"
-        />
-        <button
-          onClick={handleSubmit}
-          disabled={submitting}
-          className={`w-full p-3 rounded-xl text-white font-bold bg-green-700 hover:bg-green-300 ${
-            submitting ? "opacity-50 cursor-not-allowed" : ""
-          }`}
-        >
-          {submitting ? "Submitting..." : "Submit"}
-        </button>
-      </div>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-black via-gray-900 to-gray-800 px-4">
+      <div className="w-full max-w-md bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl shadow-2xl p-8">
+        
+        <h1 className="text-3xl font-bold text-white text-center mb-2">
+          Welcome Back
+        </h1>
+        <p className="text-gray-400 text-center mb-8">
+          Login to your account
+        </p>
 
-      <div className="w-full max-w-xl flex flex-col space-y-4">
-        <h2 className="text-2xl font-bold text-gray-800 text-center">Users</h2>
-        {loading ? (
-          <p className="text-center text-white">Loading...</p>
-        ) : users.length === 0 ? (
-          <p className="text-center text-white">No users found.</p>
-        ) : (
-          <ul className="grid gap-4">
-            {users.map((user) => (
-              <li
-                key={user.id}
-                className="bg-white rounded-xl shadow-md p-4 flex flex-row gap-5 items-center"
+        <div className="space-y-5">
+
+          {/* EMAIL */}
+          <div>
+            <label className="text-gray-300 text-sm">Email</label>
+            <input
+              type="email"
+              placeholder="example@gmail.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="mt-2 w-full p-3 rounded-xl bg-white/20 text-white placeholder-gray-400 border border-white/30 focus:outline-none focus:ring-2 focus:ring-green-400 transition"
+            />
+          </div>
+
+          {/* PASSWORD */}
+          <div>
+            <label className="text-gray-300 text-sm">Password</label>
+            <div className="relative mt-2">
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Enter password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full p-3 rounded-xl bg-white/20 text-white placeholder-gray-400 border border-white/30 focus:outline-none focus:ring-2 focus:ring-green-400 transition"
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-3 text-gray-300 hover:text-white text-sm"
               >
-                  <button
-          onClick={() => handleDelete(user.id)}
-          disabled={deleting}
-          className={` p-3 rounded-xl text-white font-bold bg-red-700 hover:bg-red-300 ${
-            deleting ? "opacity-50 cursor-not-allowed" : ""
-          }`}
-        >
-          {deleting ? "Deleting..." : "Delete"}
-        </button>
-                <h3 className="text-lg font-bold text-gray-700">
-                  {user.first_name} {user.last_name}
-                </h3>
-                <p className="text-gray-600">{user.age} years old</p>
-                <p className="text-gray-600">{user.email}</p>
-              </li>
-            ))}
-          </ul>
-        )}
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
+          </div>
+
+          {/* LOGIN BUTTON */}
+          <button
+            onClick={handleLogin}
+            disabled={loading}
+            className={`w-full py-3 rounded-xl font-bold text-white transition-all duration-300 ${
+              loading
+                ? "bg-green-300 cursor-not-allowed"
+                : "bg-green-500 hover:bg-green-400 hover:scale-105"
+            }`}
+          >
+            {loading ? "Logging in..." : "Login"}
+          </button>
+
+          {/* EXTRA LINKS */}
+          <div className="flex justify-between text-sm text-gray-400">
+            <button className="hover:text-white transition">
+              Forgot password?
+            </button>
+            <button className="hover:text-white transition">
+              Create account
+            </button>
+          </div>
+
+        </div>
       </div>
     </div>
   );
